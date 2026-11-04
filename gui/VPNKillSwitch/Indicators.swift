@@ -68,7 +68,9 @@ struct LiveIndicatorRow: View {
     private var vpnValue: String {
         changing ? "Waiting"
             : !live ? "Unknown"
-            : vpnUp ? "Connected" : (verifying ? "Checking" : "Down")
+            : vpnUp ? "Connected"
+            : verifying ? "Checking"
+            : status?.proxyMode == true ? "Proxy mode" : "Down"
     }
 
     private var trafficTone: DaftarTone {

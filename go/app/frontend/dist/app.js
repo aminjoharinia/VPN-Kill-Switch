@@ -5,7 +5,7 @@
 
 // ---------------------------------------------------------------------------
 // Bridge — the Go app, or a mock when the page is opened in a plain browser
-// (for working on the design without a Linux machine: ?state=protected,
+// (for working on the design without a Linux machine: ?state=protected, proxy,
 // blocked, verifying, armed, off, starting; &os=windows for Windows wording).
 // ---------------------------------------------------------------------------
 
@@ -147,6 +147,9 @@ const traffic = (down, up) =>
 const snap = () => S.snap || {};
 const liveStatus = () => (snap().daemonRunning ? snap().status : null);
 const verifying = (s) => !!s && s.vpnState !== "up" && (s.reason || "").startsWith("awaiting-first-probe");
+// No tunnel, but the system proxy points at this machine: a VPN app in proxy
+// mode. The kill switch needs its TUN mode.
+const proxyMode = (s) => !!s && s.vpnState !== "up" && (s.reason || "").startsWith("proxy-mode");
 
 function liveTotals() {
   const s = liveStatus();
@@ -186,6 +189,7 @@ function statusCardHTML() {
   if (power === "starting") title = "Starting…";
   else if (power === "stopping") title = "Stopping…";
   else if (sn.protection === "blocked" && verifying(status)) title = "Verifying Tunnel";
+  else if (sn.protection === "blocked" && proxyMode(status)) title = "TUN Mode Needed";
 
   const symbol = busy ? "shieldHalf" : prot.symbol;
 
@@ -197,6 +201,8 @@ function statusCardHTML() {
     subtitle = "Your VPN is connecting to a server. Its tunnel already holds the route, so the link is open for a few seconds while it reaches the server.";
   else if (sn.protection === "blocked" && status.reconnectAssist)
     subtitle = "Your VPN is reconnecting. DNS is briefly allowed so it can look up its server; all other traffic stays cut.";
+  else if ((sn.protection === "blocked" || sn.protection === "armed") && proxyMode(status))
+    subtitle = "Your VPN app is in proxy mode, so there is no tunnel to guard and traffic stays cut. Turn on its TUN mode (also called VPN or Enhanced mode).";
   else if (sn.protection === "blocked" && verifying(status))
     subtitle = "Tunnel found. Holding traffic until a test request confirms it works.";
   else if (sn.protection === "blocked")
@@ -242,7 +248,7 @@ function indicatorsHTML() {
   const blocked = live && status.blocked;
 
   const vpnTone = changing ? "warning" : !live ? "muted" : vpnUp ? "good" : "warning";
-  const vpnValue = changing ? "Waiting" : !live ? "Unknown" : vpnUp ? "Connected" : isVerifying ? "Checking" : "Down";
+  const vpnValue = changing ? "Waiting" : !live ? "Unknown" : vpnUp ? "Connected" : isVerifying ? "Checking" : proxyMode(status) ? "Proxy mode" : "Down";
 
   let vpnDetail = "no daemon";
   if (live) {
@@ -733,11 +739,11 @@ function makeMock() {
   const up = state === "protected" || state === "armed";
   const status = {
     running: true, vpnState: up ? "up" : "down",
-    reason: { protected: "up(iface=tun0,route=tun0)", armed: "up(iface=tun0,route=tun0)", blocked: "probe-failed-3x-on-tun0", verifying: "awaiting-first-probe-on-tun0" }[state] || "",
+    reason: { protected: "up(iface=tun0,route=tun0)", armed: "up(iface=tun0,route=tun0)", blocked: "probe-failed-3x-on-tun0", verifying: "awaiting-first-probe-on-tun0", proxy: "proxy-mode(127.0.0.1:10808)" }[state] || "",
     vpnAppName: up || state === "verifying" ? "sing-box" : "", vpnBundleID: up ? "/usr/bin/sing-box (pid 2214)" : "",
     blocked: state !== "protected", alwaysArmed: state === "armed", allowLAN: true, blockDNS: true, allowVPNReconnect: true,
-    autostart: false, mode: "ALL", tunnelInterface: state === "blocked" ? "" : "tun0", tunnelAddress: "172.19.0.1",
-    defaultInterface: state === "blocked" ? "wlp2s0" : "tun0", probeEnabled: true, probeTarget: "1.1.1.1:80",
+    autostart: false, mode: "ALL", tunnelInterface: state === "blocked" || state === "proxy" ? "" : "tun0", tunnelAddress: "172.19.0.1",
+    defaultInterface: state === "blocked" || state === "proxy" ? "wlp2s0" : "tun0", probeEnabled: true, probeTarget: "1.1.1.1:80",
     endpoints: ["203.0.113.10", "198.51.100.24"], pid: 4242, daemonVersion: "26.10.15+120000",
     sessionStartedAt: up ? ago(4210) : undefined, sessionBytesIn: 1532000000, sessionBytesOut: 84200000,
     blockedSince: state === "protected" ? undefined : ago(37), reconnectAssist: false,

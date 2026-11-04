@@ -66,6 +66,12 @@ final class KillSwitch {
 
         guard let tunnel = chosen else {
             resetProbe()
+            // A VPN app in proxy mode (TUN off) has no tunnel to guard.
+            // The block is the same; the reason says what to change.
+            if let proxy = SystemProxy.loopbackProxy() {
+                return Evaluation(state: .down, reason: "proxy-mode(\(proxy))",
+                                  tunnel: nil, defaultInterface: defaultIF)
+            }
             return Evaluation(state: .down, reason: "no-tunnel-interface",
                               tunnel: nil, defaultInterface: defaultIF)
         }

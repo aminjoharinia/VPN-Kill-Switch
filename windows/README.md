@@ -9,6 +9,12 @@ It works with any VPN that creates a network adapter: WireGuard, OpenVPN
 (TAP or DCO), sing-box, Xray and v2rayN, Clash/Mihomo, Hiddify, Happ, the
 built-in Windows VPN, and similar clients.
 
+> **Proxy-based clients must be in TUN mode.** With only the system proxy
+> set (v2rayN's "set system proxy", Clash's system proxy and so on) there
+> is no adapter to guard, so traffic stays cut. The app notices a system
+> proxy pointing at this PC and shows **TUN Mode Needed** instead of a
+> plain block.
+
 | Part | What it is | Linux counterpart |
 |---|---|---|
 | **`vpnks.exe` daemon** | A Windows service (LocalSystem) that watches the tunnel and drives the Windows Filtering Platform. This is what protects you. | `vpnks` (nftables, systemd) |

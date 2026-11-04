@@ -73,6 +73,10 @@ struct DaemonStatus: Codable, Equatable {
     /// not a failure — so it is worded as "checking", not "down".
     var verifying: Bool { vpnState != "up" && reason.hasPrefix("awaiting-first-probe") }
 
+    /// No tunnel, but the system proxy points at this Mac: a VPN app in
+    /// proxy mode. The kill switch needs its TUN mode.
+    var proxyMode: Bool { vpnState != "up" && reason.hasPrefix("proxy-mode") }
+
     /// Decoded field by field with defaults rather than by the synthesised
     /// all-or-nothing initialiser.
     ///

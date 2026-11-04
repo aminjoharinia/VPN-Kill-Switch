@@ -18,6 +18,7 @@ struct StatusCard: View {
         case .stopping: return "Stopping\u{2026}"
         default:
             if protection == .blocked, status?.verifying == true { return "Verifying Tunnel" }
+            if protection == .blocked, status?.proxyMode == true { return "TUN Mode Needed" }
             return protection.title
         }
     }
@@ -40,6 +41,8 @@ struct StatusCard: View {
             return "Your VPN is connecting to a server. Its tunnel already holds the route, so the link is open for a few seconds while it reaches the server."
         case .blocked where status.reconnectAssist:
             return "Your VPN is reconnecting. DNS is briefly allowed so it can look up its server; all other traffic stays cut."
+        case .blocked where status.proxyMode, .armed where status.proxyMode:
+            return "Your VPN app is in proxy mode, so there is no tunnel to guard and traffic stays cut. Turn on its TUN mode (also called VPN or Enhanced mode)."
         case .blocked where status.verifying:
             return "Tunnel found. Holding traffic until a test request confirms it works."
         case .blocked:

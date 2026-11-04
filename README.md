@@ -9,6 +9,11 @@ It works with any VPN app that creates a tunnel interface (Happ, v2rayN,
 OpenVPN Connect, WireGuard, Windscribe, sing-box-based clients and so
 on). It does not replace your VPN; it guards it.
 
+> **Your VPN app must be in TUN mode** (some apps call it VPN mode or
+> Enhanced mode). In proxy mode (system proxy only, TUN off) there is no
+> tunnel to guard, so the kill switch keeps traffic cut. The app notices
+> this case and shows **TUN Mode Needed** instead of a plain block.
+
 ![VPN Kill Switch on macOS: the Overview page showing Protected, with the kill switch on, the VPN connected and traffic flowing over the tunnel](docs/screenshots/macos-overview.webp)
 
 Ready-made builds for all three systems are on the

@@ -69,6 +69,8 @@ type KillSwitch struct {
 	lastBlockedRouteScan time.Time
 	lastEnforcementCheck time.Time
 	lastAppScan          time.Time
+	lastProxyCheck       time.Time
+	lastProxyHint        string
 	evaluations          int
 	forceReassert        bool
 
@@ -171,6 +173,11 @@ func (k *KillSwitch) evaluate() evaluation {
 
 	if chosen == nil {
 		k.resetProbe()
+		// A VPN app in proxy mode (TUN off) has no tunnel to guard. The
+		// block is the same; the reason says what to change.
+		if hint := k.proxyModeHint(); hint != "" {
+			return evaluation{reason: "proxy-mode(" + hint + ")", defaultInterface: defaultIF}
+		}
 		return evaluation{reason: "no-tunnel-interface", defaultInterface: defaultIF}
 	}
 

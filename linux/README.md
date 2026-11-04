@@ -8,6 +8,11 @@ It works with any VPN that creates a tunnel interface: WireGuard (`wg0`),
 OpenVPN (`tun0`), sing-box, Xray, Clash, Happ, NetworkManager VPNs and
 similar clients.
 
+> **Proxy-based clients must be in TUN mode.** With only a system or
+> per-app proxy there is no tunnel to guard, so traffic stays cut. When a
+> proxy core (Xray, sing-box, Mihomo…) is running with no tunnel, the app
+> shows **TUN Mode Needed** instead of a plain block.
+
 | Part | What it is | macOS counterpart |
 |---|---|---|
 | **`vpnks` daemon** | A root systemd service that watches the tunnel and drives the firewall (nftables). This is what protects you. | `vpnks` (pf, launchd) |
