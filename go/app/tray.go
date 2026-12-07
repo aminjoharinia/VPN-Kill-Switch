@@ -29,9 +29,7 @@ type tray struct {
 
 func startTray(app *App) *tray {
 	t := &tray{app: app, icons: map[string][]byte{}}
-	start, end := systray.RunWithExternalLoop(t.onReady, func() {})
-	t.end = end
-	start()
+	t.end = runTray(t.onReady)
 	return t
 }
 

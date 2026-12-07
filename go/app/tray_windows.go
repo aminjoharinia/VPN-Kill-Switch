@@ -6,7 +6,26 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"runtime"
+
+	"fyne.io/systray"
 )
+
+// runTray gives the tray its own OS thread for life. The icon lives on a
+// hidden window, and Windows delivers a window's messages only to the
+// thread that created it. systray's external loop creates the window on
+// one thread and pumps messages from a goroutine on another, so nothing
+// answered the window and Windows marked it hung within seconds. A hung
+// window in the process stalls any thread that sends it a message,
+// including the window's UI thread; the page then stopped painting and
+// went white.
+func runTray(onReady func()) (end func()) {
+	go func() {
+		runtime.LockOSThread()
+		systray.Run(onReady, func() {})
+	}()
+	return systray.Quit
+}
 
 // The notification area is always there on Windows.
 func trayAvailable() bool { return true }

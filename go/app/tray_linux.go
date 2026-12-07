@@ -1,6 +1,17 @@
 package main
 
-import "github.com/godbus/dbus/v5"
+import (
+	"fyne.io/systray"
+	"github.com/godbus/dbus/v5"
+)
+
+// runTray starts the tray item beside the window's GTK loop. On Linux the
+// item is a D-Bus object, so it has no thread of its own to look after.
+func runTray(onReady func()) (end func()) {
+	start, end := systray.RunWithExternalLoop(onReady, func() {})
+	start()
+	return end
+}
 
 // trayAvailable reports whether a panel is listening for tray items. On a
 // desktop without one, hiding the window on close would leave the app
